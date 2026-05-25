@@ -1444,26 +1444,43 @@ select option { background: var(--bg-tertiary); }
      MODAL: EXPORT
      ============================================================ -->
 <div class="modal-overlay hidden" id="export-modal-overlay">
-  <div class="modal" style="max-width:420px">
+  <div class="modal" style="max-width:440px">
     <div class="modal-header">
-      <span class="modal-title">내보내기</span>
+      <span class="modal-title">내보내기 및 백업</span>
       <button class="modal-close" onclick="closeExportModal()">✕</button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">현재 기간의 일정 데이터를 내보냅니다.</p>
-      <div style="display:grid;gap:12px;">
-        <button class="btn btn-primary" onclick="exportPDF()" style="padding:14px;font-size:14px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-          PDF로 내보내기
-        </button>
-        <button class="btn btn-success" onclick="exportExcel()" style="padding:14px;font-size:14px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          Excel(.xlsx)로 내보내기
-        </button>
-        <button class="btn btn-secondary" onclick="exportCSV()" style="padding:14px;font-size:14px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          CSV로 내보내기
-        </button>
+      <div style="margin-bottom: 24px;">
+        <h4 style="font-size:14px;color:var(--text-primary);margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:6px;">보고서 파일 내보내기</h4>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">현재 기간의 일정 데이터를 다양한 문서 형식으로 내보냅니다.</p>
+        <div style="display:grid;gap:8px;">
+          <button class="btn btn-primary" onclick="exportPDF()" style="padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            PDF로 내보내기
+          </button>
+          <button class="btn btn-success" onclick="exportExcel()" style="padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Excel(.xlsx)로 내보내기
+          </button>
+          <button class="btn btn-secondary" onclick="exportCSV()" style="padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            CSV로 내보내기
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="font-size:14px;color:var(--text-primary);margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:6px;">전체 데이터 백업 및 복원</h4>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">일정, 카테고리, 상태값을 포함한 전체 DB 백업 파일을 컴퓨터에 저장하거나 복원합니다.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn btn-primary" onclick="backupDatabase()" style="background:#4f46e5;border-color:#4f46e5;color:white;padding:12px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
+            📥 백업 다운로드
+          </button>
+          <button class="btn btn-warning" onclick="triggerRestoreUpload()" style="background:#f59e0b;border-color:#f59e0b;color:white;padding:12px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
+            📤 백업 복원하기
+          </button>
+          <input type="file" id="restore-file-input" accept=".json" onchange="restoreDatabase(event)" style="display:none;" />
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -4464,6 +4481,66 @@ function downloadBlob(blob, filename) {
   const a = document.createElement('a');
   a.href = url; a.download = filename; a.click();
   URL.revokeObjectURL(url);
+}
+
+// ============================================================
+//  JSON BACKUP & RESTORE
+// ============================================================
+function backupDatabase() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(DB, null, 2));
+  const downloadAnchor = document.createElement('a');
+  downloadAnchor.setAttribute("href", dataStr);
+  
+  const dateStr = new Date().toISOString().split('T')[0];
+  downloadAnchor.setAttribute("download", `ys_calendar_backup_${dateStr}.json`);
+  document.body.appendChild(downloadAnchor);
+  downloadAnchor.click();
+  downloadAnchor.remove();
+  notify('백업 파일이 다운로드되었습니다.');
+}
+
+function triggerRestoreUpload() {
+  document.getElementById('restore-file-input').click();
+}
+
+function restoreDatabase(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('올바른 JSON 데이터 형식이 아닙니다.');
+      }
+      
+      if (!confirm('백업 파일을 복원하시겠습니까? 기존의 모든 일정과 카테고리가 덮어씌워집니다.')) {
+        event.target.value = '';
+        return;
+      }
+      
+      DB.categories = parsed.categories || DEFAULT_CATS;
+      DB.stages = parsed.stages || DEFAULT_STAGES;
+      DB.events = parsed.events || [];
+      DB.deletedEventIds = parsed.deletedEventIds || [];
+      DB.lastSavedAt = parsed.lastSavedAt || new Date().toISOString();
+      
+      saveDB();
+      render();
+      renderMiniCal();
+      renderSidebar();
+      renderStats();
+      
+      notify('백업 데이터 복원이 완료되었습니다!');
+      closeExportModal();
+    } catch (err) {
+      notify('백업 복원 실패: ' + err.message, 'error');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
 }
 
 // ============================================================
